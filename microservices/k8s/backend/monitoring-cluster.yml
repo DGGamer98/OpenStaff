@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitoring-cluster
+  namespace: openstaff
+spec:
+  containers:
+    - name: monitoring-cluster
+      image: ubuntu:24.04
+      command: ["sleep", "infinity"]
+      ports:
+        - name: http
+          containerPort: 81

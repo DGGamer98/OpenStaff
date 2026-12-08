@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-staff
+  namespace: openstaff
+spec:
+  type: ClusterIP
+  selector:
+    app: OpenStaff  
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 80
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open-staff-headless
+  namespace: openstaff
+spec:
+  type: NodePort
+  selector:
+    app: OpenStaff
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      nodePort: 30090
+      targetPort: 80

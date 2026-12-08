@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-staff
+  namespace: openstaff
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: OpenStaff
+  template:
+    metadata:
+      labels:
+        app: OpenStaff
+    spec:
+      restartPolicy: Always
+      nodeSelector:
+        node-type: backend
+      containers:
+        - name: open-staff
+          image: nginx:1.30.2
+          ports:
+            - name: http
+              protocol: TCP
+              containerPort: 80
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /
+              port: 80
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: config-volume
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: config-volume
+          configMap:
+            name: open-staff-config
+            items:
+              - key: index.html
+                path: index.html
