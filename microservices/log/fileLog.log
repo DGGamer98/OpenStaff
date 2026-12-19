@@ -1,0 +1,2 @@
+[LOG] file Person{Nome=Davide, Cognome=Gatta, age=23} Caricato nel percorso java.io.FileOutputStream@2cdf8d8a 
+[LOG] Oggetto java.io.ObjectOutputStream@14514713 Serealizzato e caricato in java.io.FileOutputStream@2cdf8d8a

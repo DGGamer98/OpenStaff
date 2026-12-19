@@ -10,343 +10,244 @@ data:
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>OpenStaff - Dashboard</title>
+      <title>OpenStaff - Home HR</title>
       <style>
-        :root {
-          --bg: #f3f5fb; --card: rgba(255,255,255,.85); --text: #0f172a; --muted: #64748b;
-          --border: rgba(148,163,184,.25); --primary: #4f46e5; --primary2: #06b6d4;
-          --sidebar: #0b1020; --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
-          --shadow: 0 8px 30px rgba(15,23,42,.08);
-        }
-        [data-theme="dark"] {
-          --bg: #070b16; --card: rgba(17,24,39,.8); --text: #e5e7eb; --muted: #94a3b8;
-          --border: rgba(148,163,184,.15); --shadow: 0 8px 30px rgba(0,0,0,.45);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg);
-              color: var(--text); display: flex; min-height: 100vh; transition: background .4s, color .4s; }
-        body::before { content: ""; position: fixed; inset: 0; z-index: -1;
-          background: radial-gradient(600px 300px at 80% -5%, rgba(79,70,229,.18), transparent),
-                      radial-gradient(500px 300px at 10% 105%, rgba(6,182,212,.15), transparent); }
+        :root { --bg:#f3f5fb; --card:rgba(255,255,255,.88); --text:#0f172a; --muted:#64748b; --border:rgba(148,163,184,.28);
+          --p:#4f46e5; --p2:#06b6d4; --side:#0b1020; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --shadow:0 8px 30px rgba(15,23,42,.08); }
+        [data-theme="dark"] { --bg:#070b16; --card:rgba(17,24,39,.82); --text:#e5e7eb; --muted:#94a3b8; --border:rgba(148,163,184,.16); --shadow:0 8px 30px rgba(0,0,0,.45); }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; transition:background .4s,color .4s; }
+        body::before { content:""; position:fixed; inset:0; z-index:-1;
+          background:radial-gradient(600px 300px at 85% -5%,rgba(79,70,229,.18),transparent),radial-gradient(500px 300px at 8% 105%,rgba(6,182,212,.15),transparent); }
+        aside { width:250px; background:var(--side); color:#cbd5e1; padding:22px 12px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto; }
+        .logo { display:flex; align-items:center; gap:10px; color:#fff; font-size:22px; font-weight:700; margin:0 8px 18px; }
+        .logo i { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-style:normal; background:linear-gradient(135deg,var(--p),var(--p2)); animation:float 4s ease-in-out infinite; }
+        .logo span { color:#67e8f9; }
+        .grp { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin:16px 10px 6px; }
+        nav a { display:flex; gap:10px; align-items:center; padding:9px 12px; border-radius:10px; color:inherit; font-size:13.5px; cursor:pointer; margin-bottom:2px; transition:background .25s,transform .25s,color .25s; }
+        nav a:hover { background:rgba(255,255,255,.06); color:#fff; transform:translateX(4px); }
+        nav a.active { background:linear-gradient(90deg,rgba(79,70,229,.5),rgba(6,182,212,.15)); color:#fff; }
+        main { flex:1; padding:22px 30px 40px; min-width:0; }
+        .top { display:flex; align-items:center; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+        .top .sp { flex:1; }
+        .search { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 14px; color:var(--text); width:260px; outline:none; transition:width .3s,box-shadow .3s; }
+        .search:focus { width:340px; box-shadow:0 0 0 3px rgba(79,70,229,.3); }
+        .clock { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+        .ib { width:40px; height:40px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font-size:17px; position:relative; transition:transform .2s; }
+        .ib:hover { transform:translateY(-2px) rotate(-6deg); }
+        .ib .ping { position:absolute; top:7px; right:7px; width:9px; height:9px; border-radius:50%; background:var(--bad); animation:pulse 2s infinite; }
+        .avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; background:linear-gradient(135deg,var(--p),var(--p2)); }
 
-        /* Sidebar */
-        aside { width: 240px; background: var(--sidebar); color: #cbd5e1; padding: 24px 14px; flex-shrink: 0;
-                display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
-        .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 22px; font-weight: 700; margin: 0 8px 30px; }
-        .logo i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal;
-                  background: linear-gradient(135deg, var(--primary), var(--primary2)); animation: float 4s ease-in-out infinite; }
-        .logo span { color: #67e8f9; }
-        nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: inherit;
-                text-decoration: none; margin-bottom: 4px; font-size: 14px; cursor: pointer; position: relative;
-                transition: background .25s, color .25s, transform .25s; }
-        nav a:hover { background: rgba(255,255,255,.06); color: #fff; transform: translateX(4px); }
-        nav a.active { background: linear-gradient(90deg, rgba(79,70,229,.45), rgba(6,182,212,.15)); color: #fff; }
-        nav a.active::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 4px;
-                              border-radius: 0 4px 4px 0; background: var(--primary2); }
-        .side-foot { margin-top: auto; font-size: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
-        .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px;
-              box-shadow: 0 0 0 0 rgba(34,197,94,.7); animation: pulse 2s infinite; }
+        .card { background:var(--card); backdrop-filter:blur(10px); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:var(--shadow); transition:transform .3s; }
+        .card:hover { transform:translateY(-3px); }
+        h3 { font-size:15px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        h3 small { color:var(--muted); font-weight:400; font-size:12px; }
+        .reveal { opacity:0; transform:translateY(18px); animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; }
+        .row { display:grid; gap:16px; margin-bottom:16px; }
+        .r2 { grid-template-columns:1.3fr 1fr; } .r3 { grid-template-columns:repeat(3,1fr); }
 
-        /* Main */
-        main { flex: 1; padding: 24px 32px 40px; min-width: 0; }
-        .top { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
-        .top h2 { font-size: 26px; flex: 1; }
-        .top h2 small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px; }
-        .search { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
-                  color: var(--text); width: 220px; outline: none; transition: width .3s, box-shadow .3s; }
-        .search:focus { width: 300px; box-shadow: 0 0 0 3px rgba(79,70,229,.3); }
-        .iconbtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
-                  color: var(--text); cursor: pointer; font-size: 17px; position: relative; transition: transform .2s; }
-        .iconbtn:hover { transform: translateY(-2px) rotate(-6deg); }
-        .iconbtn .ping { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad);
-                        animation: pulse 2s infinite; box-shadow: 0 0 0 0 rgba(220,38,38,.6); }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700;
-                  background: linear-gradient(135deg, var(--primary), var(--primary2)); }
-        .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+        .hero { background:linear-gradient(120deg,var(--p),#7c3aed 55%,var(--p2)); color:#fff; border:0; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:16px; position:relative; overflow:hidden; }
+        .hero::after { content:""; position:absolute; right:-60px; top:-80px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.12); animation:float 6s ease-in-out infinite; }
+        .hero h2 { font-size:26px; } .hero p { opacity:.9; margin-top:6px; font-size:14px; }
+        .qa { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+        .qa button { border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.16); color:#fff; padding:10px 14px; border-radius:12px; cursor:pointer; font-size:13px; transition:transform .2s,background .2s; }
+        .qa button:hover { background:rgba(255,255,255,.3); transform:translateY(-2px); }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 18px; }
-        .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
-        .row.eq { grid-template-columns: 1.4fr 1fr; }
-        .card { background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 16px;
-                padding: 20px; box-shadow: var(--shadow); transition: transform .3s, box-shadow .3s; }
-        .card:hover { transform: translateY(-4px); }
-        h3 { font-size: 15px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-        h3 small { color: var(--muted); font-weight: 400; }
+        .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:16px; }
+        .kpi .l { color:var(--muted); font-size:12.5px; display:flex; justify-content:space-between; }
+        .kpi .v { font-size:28px; font-weight:800; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+        .tr { font-size:12px; font-weight:600; } .up { color:var(--ok); } .dn { color:var(--bad); }
 
-        .reveal { opacity: 0; transform: translateY(18px); animation: rise .7s cubic-bezier(.2,.8,.2,1) forwards; }
+        .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+        .tile { border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; position:relative; background:rgba(148,163,184,.06); transition:transform .25s,box-shadow .25s,border-color .25s; }
+        .tile:hover { transform:translateY(-5px) scale(1.02); border-color:var(--p); box-shadow:0 10px 24px rgba(79,70,229,.2); }
+        .tile .ic { font-size:26px; display:block; margin-bottom:8px; } .tile b { font-size:13.5px; } .tile small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+        .tile .bd { position:absolute; top:10px; right:10px; background:var(--p); color:#fff; font-size:11px; padding:2px 7px; border-radius:99px; }
 
-        .kpi .label { color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; }
-        .kpi .value { font-size: 32px; font-weight: 800; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
-        .trend { font-size: 12px; font-weight: 600; }
-        .trend.up { color: var(--ok); } .trend.down { color: var(--bad); }
-        .kpi svg { width: 100%; height: 36px; margin-top: 6px; }
-        .kpi polyline { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-                        stroke-dasharray: 300; stroke-dashoffset: 300; animation: draw 1.6s .4s ease forwards; }
+        .todo { list-style:none; display:grid; gap:4px; }
+        .todo li { display:flex; gap:10px; align-items:center; padding:9px 6px; border-radius:10px; font-size:13.5px; transition:background .2s; }
+        .todo li:hover { background:rgba(79,70,229,.07); }
+        .todo input { accent-color:var(--p); width:17px; height:17px; cursor:pointer; }
+        .todo li.done span { text-decoration:line-through; opacity:.45; }
+        .todo em { margin-left:auto; font-style:normal; font-size:11px; color:var(--muted); }
+        table { width:100%; border-collapse:collapse; font-size:13.5px; }
+        th,td { text-align:left; padding:10px 6px; border-bottom:1px solid var(--border); }
+        th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+        .tag { padding:3px 10px; border-radius:99px; font-size:12px; font-weight:600; display:inline-block; transition:all .4s; }
+        .tag.ok { background:rgba(22,163,74,.15); color:var(--ok); } .tag.warn { background:rgba(217,119,6,.15); color:var(--warn); } .tag.bad { background:rgba(220,38,38,.15); color:var(--bad); }
+        .act button { border:0; border-radius:8px; padding:5px 9px; cursor:pointer; color:#fff; margin-right:4px; transition:transform .15s; } .act button:hover { transform:scale(1.12); }
+        .y { background:var(--ok); } .n { background:var(--bad); }
 
-        /* Charts */
-        .line-wrap svg { width: 100%; height: 230px; overflow: visible; }
-        .line-wrap .grid-line { stroke: var(--border); stroke-dasharray: 3 4; }
-        .line-wrap .axis { fill: var(--muted); font-size: 11px; }
-        .line-wrap .path { fill: none; stroke: url(#lg); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-        .line-wrap .area { fill: url(#ag); opacity: 0; animation: fade 1s 1.1s forwards; }
-        .line-wrap circle { fill: var(--card); stroke: var(--primary); stroke-width: 3; opacity: 0; cursor: pointer;
-                            animation: fade .4s forwards; transition: r .2s; }
-        .line-wrap circle:hover { r: 8; }
-        .donut-box { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
-        .donut { width: 150px; height: 150px; transform: rotate(-90deg); }
-        .donut circle { fill: none; stroke-width: 4.5; transition: stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1); }
-        .legend { font-size: 13px; display: grid; gap: 8px; }
-        .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+        .fun { display:grid; gap:10px; }
+        .fun div { font-size:13px; } .fun .bar { height:26px; background:var(--border); border-radius:8px; margin-top:4px; overflow:hidden; }
+        .fun .bar i { display:flex; align-items:center; padding-left:10px; color:#fff; font-style:normal; font-size:12px; font-weight:700; height:100%; width:0; border-radius:8px; transition:width 1.4s cubic-bezier(.2,.8,.2,1); background:linear-gradient(90deg,var(--p),var(--p2)); }
+        .heat { display:grid; grid-template-columns:100px repeat(5,1fr); gap:5px; font-size:12px; align-items:center; }
+        .heat .h { color:var(--muted); text-align:center; font-size:10.5px; } .heat .rn { font-weight:600; }
+        .heat .c { height:34px; border-radius:8px; display:grid; place-items:center; color:#fff; font-weight:700; opacity:0; transform:scale(.6); animation:pop .5s forwards; cursor:default; }
+        .lock { font-size:11px; background:rgba(79,70,229,.12); color:var(--p); padding:3px 9px; border-radius:99px; white-space:nowrap; }
+        .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:12px; flex-wrap:wrap; } .legend b { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+        .list { list-style:none; display:grid; gap:12px; font-size:13.5px; }
+        .list li { display:flex; gap:12px; align-items:center; opacity:0; transform:translateX(-14px); animation:slide .6s forwards; }
+        .list .t { font-variant-numeric:tabular-nums; font-weight:700; color:var(--p); min-width:48px; } .list small { color:var(--muted); display:block; }
+        .empty { text-align:center; padding:90px 20px; color:var(--muted); } .empty big { font-size:56px; display:block; animation:float 3s ease-in-out infinite; }
+        .view { display:none; } .view.show { display:block; animation:fade .5s; }
+        .toast { position:fixed; right:24px; bottom:24px; background:var(--side); color:#fff; padding:12px 18px; border-radius:12px; transform:translateY(80px); opacity:0; transition:all .4s; z-index:10; font-size:14px; }
+        .toast.on { transform:none; opacity:1; }
 
-        /* Table */
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
-        th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
-        tbody tr { transition: background .2s; } tbody tr:hover { background: rgba(79,70,229,.07); }
-        .tag { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; transition: all .4s; }
-        .tag.ok { background: rgba(22,163,74,.15); color: var(--ok); }
-        .tag.warn { background: rgba(217,119,6,.15); color: var(--warn); }
-        .tag.bad { background: rgba(220,38,38,.15); color: var(--bad); }
-        .act button { border: 0; border-radius: 8px; padding: 5px 9px; cursor: pointer; font-size: 12px; margin-right: 4px;
-                      color: #fff; transition: transform .15s, filter .2s; }
-        .act button:hover { transform: scale(1.1); filter: brightness(1.1); }
-        .act .y { background: var(--ok); } .act .n { background: var(--bad); }
-        .name { display: flex; align-items: center; gap: 10px; }
-        .name i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px;
-                  font-weight: 700; color: #fff; }
-
-        /* Progress & feed */
-        .prog { margin-bottom: 14px; font-size: 13px; }
-        .prog div.bar { height: 8px; background: var(--border); border-radius: 99px; margin-top: 6px; overflow: hidden; }
-        .prog div.bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1.5s cubic-bezier(.2,.8,.2,1);
-                          background: linear-gradient(90deg, var(--primary), var(--primary2)); }
-        .feed { list-style: none; display: grid; gap: 12px; font-size: 13px; }
-        .feed li { display: flex; gap: 10px; opacity: 0; transform: translateX(-14px); animation: slide .6s forwards; }
-        .feed li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
-                          background: var(--primary2); box-shadow: 0 0 0 4px rgba(6,182,212,.18); }
-        .feed small { color: var(--muted); display: block; }
-
-        .empty { text-align: center; padding: 80px 20px; color: var(--muted); }
-        .empty big { font-size: 56px; display: block; animation: float 3s ease-in-out infinite; }
-        .view { display: none; } .view.show { display: block; animation: fade .5s; }
-
-        .toast { position: fixed; right: 24px; bottom: 24px; background: var(--sidebar); color: #fff; padding: 12px 18px; border-radius: 12px;
-                transform: translateY(80px); opacity: 0; transition: all .4s; z-index: 10; font-size: 14px; }
-        .toast.on { transform: none; opacity: 1; }
-
-        @keyframes rise { to { opacity: 1; transform: none; } }
-        @keyframes fade { to { opacity: 1; } }
-        @keyframes slide { to { opacity: 1; transform: none; } }
-        @keyframes draw { to { stroke-dashoffset: 0; } }
-        @keyframes float { 50% { transform: translateY(-5px); } }
-        @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
-
-        @media (max-width: 1000px) { .row, .row.eq { grid-template-columns: 1fr; } aside { display: none; } }
-        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+        @keyframes rise { to { opacity:1; transform:none; } } @keyframes fade { to { opacity:1; } } @keyframes slide { to { opacity:1; transform:none; } }
+        @keyframes pop { to { opacity:1; transform:none; } } @keyframes float { 50% { transform:translateY(-6px); } }
+        @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(220,38,38,.6); } 70%,100% { box-shadow:0 0 0 9px rgba(220,38,38,0); } }
+        @media (max-width:1100px) { .r2,.r3 { grid-template-columns:1fr; } aside { display:none; } }
+        @media (prefers-reduced-motion:reduce) { * { animation-duration:.01s !important; transition-duration:.01s !important; } }
       </style>
     </head>
     <body>
       <aside>
         <div class="logo"><i>👥</i>Open<span>Staff</span></div>
-        <nav id="nav">
-          <a class="active" data-v="Dashboard">📊 Dashboard</a>
-          <a data-v="Dipendenti">🧑‍💼 Dipendenti</a>
-          <a data-v="Progetti">📁 Progetti</a>
-          <a data-v="Timesheet">⏱️ Timesheet</a>
-          <a data-v="Ferie e permessi">🏖️ Ferie e permessi</a>
-          <a data-v="Buste paga">💶 Buste paga</a>
-        </nav>
-        <div class="side-foot"><span class="dot"></span>Cluster minikube online<br><span style="opacity:.6">nginx + ConfigMap</span></div>
+        <nav id="nav"></nav>
       </aside>
 
       <main>
         <div class="top">
-          <h2 id="title">Dashboard<small id="sub">Panoramica dell'azienda (dati fittizi)</small></h2>
-          <input class="search" placeholder="🔍 Cerca dipendente, progetto..." aria-label="Cerca">
+          <input class="search" id="q" placeholder="🔍 Cerca un'area, un modulo..." aria-label="Cerca">
+          <span class="sp"></span>
           <span class="clock" id="clock"></span>
-          <button class="iconbtn" id="theme" title="Cambia tema">🌙</button>
-          <button class="iconbtn" title="Notifiche">🔔<span class="ping"></span></button>
-          <div class="avatar">DV</div>
+          <button class="ib" id="theme" title="Cambia tema">🌙</button>
+          <button class="ib" title="Notifiche">🔔<span class="ping"></span></button>
+          <div class="avatar">HR</div>
         </div>
 
-        <div class="view show" id="v-dash">
-          <section class="grid" id="kpis"></section>
-
-          <section class="row">
-            <div class="card reveal" style="animation-delay:.3s">
-              <h3>Ore lavorate nelle ultime 7 settimane <small>ore totali</small></h3>
-              <div class="line-wrap"><svg id="line" viewBox="0 0 600 230" preserveAspectRatio="none"></svg></div>
-            </div>
-            <div class="card reveal" style="animation-delay:.4s">
-              <h3>Dipendenti per reparto</h3>
-              <div class="donut-box">
-                <svg class="donut" viewBox="0 0 40 40" id="donut"></svg>
-                <div class="legend" id="legend"></div>
-              </div>
-            </div>
+        <div class="view show" id="v-home">
+          <section class="card hero reveal">
+            <div><h2 id="greet"></h2><p id="heroTxt"></p></div>
+            <div class="qa" id="qa"></div>
           </section>
 
-          <section class="row eq">
-            <div class="card reveal" style="animation-delay:.5s">
-              <h3>Richieste ferie e permessi <small id="pendingTxt"></small></h3>
-              <table>
-                <thead><tr><th>Dipendente</th><th>Tipo</th><th>Periodo</th><th>Stato</th><th></th></tr></thead>
-                <tbody id="reqs"></tbody>
-              </table>
-            </div>
-            <div class="card reveal" style="animation-delay:.6s">
-              <h3>Avanzamento progetti</h3>
-              <div id="projects"></div>
-              <h3 style="margin-top:22px">Attività recenti</h3>
-              <ul class="feed" id="feed"></ul>
-            </div>
+          <section class="kpis" id="kpis"></section>
+
+          <section class="card reveal" style="animation-delay:.2s; margin-bottom:16px">
+            <h3>Le tue aree di lavoro <small>stile launchpad</small></h3>
+            <div class="tiles" id="tiles"></div>
+          </section>
+
+          <section class="row r2">
+            <div class="card reveal" style="animation-delay:.25s"><h3>Da fare oggi <small id="todoCnt"></small></h3><ul class="todo" id="todo"></ul></div>
+            <div class="card reveal" style="animation-delay:.3s"><h3>Approvazioni in attesa <small id="apCnt"></small></h3>
+              <table><thead><tr><th>Persona</th><th>Richiesta</th><th>Periodo</th><th></th></tr></thead><tbody id="reqs"></tbody></table></div>
+          </section>
+
+          <section class="row r2">
+            <div class="card reveal" style="animation-delay:.35s"><h3>Selezione del personale <small>posizioni aperte: 5</small></h3><div class="fun" id="fun"></div></div>
+            <div class="card reveal" style="animation-delay:.4s"><h3>Clima e stress lavoro-correlato <span class="lock">🔒 riservato HR / psicologo</span></h3>
+              <div class="heat" id="heat"></div>
+              <div class="legend"><span><b style="background:#16a34a"></b>Rischio basso</span><span><b style="background:#d97706"></b>Medio</span><span><b style="background:#dc2626"></b>Alto</span><span>(punteggio 1-10, dati fittizi)</span></div></div>
+          </section>
+
+          <section class="row r3">
+            <div class="card reveal" style="animation-delay:.45s"><h3>Agenda di oggi</h3><ul class="list" id="agenda"></ul></div>
+            <div class="card reveal" style="animation-delay:.5s"><h3>Scadenze in arrivo</h3><ul class="list" id="deadl"></ul></div>
+            <div class="card reveal" style="animation-delay:.55s"><h3>Persone</h3><ul class="list" id="people"></ul></div>
           </section>
         </div>
 
-        <div class="view" id="v-empty">
-          <div class="card empty"><big>🚧</big><h3 style="justify-content:center;margin-top:14px" id="emptyTitle"></h3>
-            Sezione in arrivo con il backend Spring Boot.</div>
-        </div>
+        <div class="view" id="v-empty"><div class="card empty"><big>🚧</big><h3 style="justify-content:center;margin-top:14px" id="et"></h3>Sezione in arrivo con il backend Spring Boot.</div></div>
       </main>
-
       <div class="toast" id="toast"></div>
 
       <script>
         const $ = (s) => document.querySelector(s);
-        const colors = ["#4f46e5", "#06b6d4", "#f59e0b", "#ec4899"];
+        const cols = ["#4f46e5", "#06b6d4", "#f59e0b", "#ec4899"];
+        const ini = (n) => n.split(" ").map(x => x[0]).join("");
+        let tt; const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2500); };
 
-        /* Orologio live */
-        const tick = () => $("#clock").textContent = new Date().toLocaleString("it-IT",
-          { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        /* Orologio, saluto, tema */
+        const tick = () => $("#clock").textContent = new Date().toLocaleString("it-IT", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
         tick(); setInterval(tick, 1000);
-
-        /* Tema chiaro/scuro */
+        const h = new Date().getHours();
+        $("#greet").textContent = (h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera") + ", team HR 👋";
         const root = document.documentElement;
         if (matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
-        const syncTheme = () => $("#theme").textContent = root.dataset.theme === "dark" ? "☀️" : "🌙";
-        syncTheme();
-        $("#theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; syncTheme(); };
+        const sync = () => $("#theme").textContent = root.dataset.theme === "dark" ? "☀️" : "🌙"; sync();
+        $("#theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; sync(); };
 
-        /* Toast */
-        let tt;
-        const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on");
-          clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2500); };
-
-        /* KPI con contatore animato e sparkline */
-        const kpis = [
-          { l: "Dipendenti", v: 48, t: "+4 questo mese", up: 1, s: [3,4,4,5,6,6,8], icon: "👥" },
-          { l: "Progetti attivi", v: 12, t: "+2 questo mese", up: 1, s: [5,6,6,7,9,10,12], icon: "📁" },
-          { l: "Richieste in attesa", v: 0, t: "da approvare", up: 0, s: [9,7,8,6,7,5,4], icon: "⏳", id: "pend" },
-          { l: "Ore questa settimana", v: 1264, t: "+6,2% vs scorsa", up: 1, s: [4,5,4,6,5,7,8], icon: "⏱️" },
+        /* Sidebar */
+        const groups = [
+          ["Generale", [["🏠", "Home"], ["📁", "Progetti"]]],
+          ["Persone", [["🧑‍💼", "Anagrafica"], ["🗂️", "Organigramma"], ["📄", "Contratti"]]],
+          ["Tempo", [["⏱️", "Presenze e timesheet"], ["🏖️", "Ferie e permessi"], ["🗓️", "Turni"]]],
+          ["Talent", [["🎯", "Selezione"], ["🚀", "Onboarding"], ["🎓", "Formazione"], ["📈", "Performance"]]],
+          ["Benessere e psicologia", [["💬", "Colloqui"], ["🌡️", "Clima aziendale"], ["🧠", "Stress lavoro-correlato"]]],
+          ["Compliance e paghe", [["🦺", "Sicurezza 81/08"], ["💶", "Buste paga"], ["📊", "Report"]]],
         ];
-        $("#kpis").innerHTML = kpis.map((k, i) => {
-          const max = Math.max(...k.s), min = Math.min(...k.s);
-          const pts = k.s.map((v, j) => `${(j / (k.s.length - 1)) * 100},${34 - ((v - min) / (max - min || 1)) * 30}`).join(" ");
-          return `<div class="card kpi reveal" style="animation-delay:${i * .1}s">
-            <div class="label">${k.l}<span>${k.icon}</span></div>
-            <div class="value" ${k.id ? `id="${k.id}"` : ""} data-to="${k.v}">0</div>
-            <span class="trend ${k.up ? "up" : "down"}">${k.up ? "▲" : "▼"} ${k.t}</span>
-            <svg viewBox="0 0 100 36" preserveAspectRatio="none"><polyline points="${pts}"/></svg></div>`;
-        }).join("");
-
-        const countUp = (el, to, ms = 1400) => {
-          const from = +el.dataset.cur || 0, t0 = performance.now();
-          const step = (n) => { const p = Math.min((n - t0) / ms, 1), e = 1 - Math.pow(1 - p, 3);
-            el.textContent = Math.round(from + (to - from) * e).toLocaleString("it-IT");
-            if (p < 1) requestAnimationFrame(step); else el.dataset.cur = to; };
-          requestAnimationFrame(step);
+        $("#nav").innerHTML = groups.map(g => `<div class="grp">${g[0]}</div>` + g[1].map(i => `<a data-n="${i[1]}" class="${i[1] === "Home" ? "active" : ""}">${i[0]} ${i[1]}</a>`).join("")).join("");
+        const go = (name) => {
+          document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.n === name));
+          const home = name === "Home"; $("#v-home").classList.toggle("show", home); $("#v-empty").classList.toggle("show", !home); $("#et").textContent = name;
         };
+        $("#nav").onclick = (e) => { const a = e.target.closest("a"); if (a) go(a.dataset.n); };
 
-        /* Grafico a linee (SVG) con disegno animato */
-        const hours = [1020, 1105, 1080, 1190, 1150, 1190, 1264];
-        const labels = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"];
-        (() => {
-          const W = 600, H = 230, pad = 28, mn = 950, mx = 1300;
-          const X = (i) => pad + (i / (hours.length - 1)) * (W - pad * 2);
-          const Y = (v) => H - 30 - ((v - mn) / (mx - mn)) * (H - 60);
-          let d = `M${X(0)},${Y(hours[0])}`;
-          for (let i = 1; i < hours.length; i++) { const cx = (X(i - 1) + X(i)) / 2;
-            d += ` C${cx},${Y(hours[i - 1])} ${cx},${Y(hours[i])} ${X(i)},${Y(hours[i])}`; }
-          const svg = $("#line");
-          svg.innerHTML = `<defs>
-            <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
-            <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".3"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>
-            ${[1000, 1100, 1200].map(v => `<line class="grid-line" x1="${pad}" x2="${W - pad}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="0" y="${Y(v) + 4}">${v}</text>`).join("")}
-            <path class="area" d="${d} L${X(hours.length - 1)},${H - 30} L${X(0)},${H - 30} Z"/>
-            <path class="path" d="${d}"/>
-            ${hours.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="5" style="animation-delay:${0.2 + i * 0.18}s"><title>${labels[i]}: ${v} ore</title></circle>
-              <text class="axis" x="${X(i) - 8}" y="${H - 8}">${labels[i]}</text>`).join("")}`;
-          const p = svg.querySelector(".path"), len = p.getTotalLength();
-          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-          p.getBoundingClientRect();
-          p.style.transition = "stroke-dashoffset 1.8s ease"; p.style.strokeDashoffset = 0;
-        })();
+        /* Azioni rapide */
+        ["➕ Nuovo dipendente", "🎯 Apri selezione", "📅 Pianifica colloquio", "📝 Nuova valutazione"].forEach(t => {
+          const b = document.createElement("button"); b.textContent = t; b.onclick = () => toast(t + " (demo)"); $("#qa").appendChild(b); });
 
-        /* Donut reparti */
-        const depts = [["Sviluppo", 20], ["Operations", 12], ["Commerciale", 10], ["HR e Admin", 6]];
-        (() => {
-          const total = depts.reduce((a, d) => a + d[1], 0); let off = 0; const svg = $("#donut");
-          svg.innerHTML = `<circle cx="20" cy="20" r="15.9155" stroke="rgba(148,163,184,.2)"/>` + depts.map((d, i) => {
-            const pct = (d[1] / total) * 100;
-            const c = `<circle cx="20" cy="20" r="15.9155" stroke="${colors[i]}" stroke-dasharray="0 100" stroke-dashoffset="${-off}" data-p="${pct}"/>`;
-            off += pct; return c; }).join("");
-          $("#legend").innerHTML = depts.map((d, i) => `<div><b style="background:${colors[i]}"></b>${d[0]} <strong>${d[1]}</strong></div>`).join("");
-          setTimeout(() => svg.querySelectorAll("circle[data-p]").forEach(c =>
-            c.setAttribute("stroke-dasharray", `${c.dataset.p - 1} ${101 - c.dataset.p}`)), 500);
-        })();
+        /* KPI */
+        const kpis = [["Organico", 48, 0, "", "▲ +4 nel mese", 1, "👥"], ["Posizioni aperte", 5, 0, "", "2 urgenti", 0, "🎯"], ["Turnover annuo", 6.2, 1, "%", "▼ -0,8 pt", 1, "🔄"],
+          ["Assenteismo", 3.1, 1, "%", "▲ +0,3 pt", 0, "🏥"], ["Indice benessere", 7.4, 1, "/10", "▲ +0,4", 1, "🌡️"], ["Formazione completata", 82, 0, "%", "▲ +6 pt", 1, "🎓"]];
+        $("#kpis").innerHTML = kpis.map((k, i) => `<div class="card kpi reveal" style="animation-delay:${i * .07}s"><div class="l">${k[0]}<span>${k[6]}</span></div>
+          <div class="v"><span data-to="${k[1]}" data-d="${k[2]}">0</span>${k[3]}</div><span class="tr ${k[5] ? "up" : "dn"}">${k[4]}</span></div>`).join("");
+        const countUp = (el, to, d, ms = 1400) => { const t0 = performance.now();
+          const f = (n) => { const p = Math.min((n - t0) / ms, 1), e = 1 - Math.pow(1 - p, 3);
+            el.textContent = (to * e).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+        document.querySelectorAll(".kpi [data-to]").forEach(el => countUp(el, +el.dataset.to, +el.dataset.d));
 
-        /* Richieste con approva/rifiuta */
-        const reqs = [
-          ["Mario Rossi", "Ferie", "10-14 Dic", "warn"], ["Giulia Bianchi", "Permesso", "03 Dic", "ok"],
-          ["Luca Verdi", "Ferie", "22-31 Dic", "warn"], ["Sara Neri", "Permesso", "05 Dic", "bad"],
-          ["Paolo Gialli", "Ferie", "16-18 Dic", "warn"], ["Elena Conti", "Permesso", "09 Dic", "warn"],
-        ];
-        const label = { ok: "Approvata", warn: "In attesa", bad: "Rifiutata" };
-        const initials = (n) => n.split(" ").map(x => x[0]).join("");
-        const renderReqs = () => {
-          $("#reqs").innerHTML = reqs.map((r, i) => `<tr>
-            <td><div class="name"><i style="background:${colors[i % 4]}">${initials(r[0])}</i>${r[0]}</div></td>
-            <td>${r[1]}</td><td>${r[2]}</td><td><span class="tag ${r[3]}">${label[r[3]]}</span></td>
-            <td class="act">${r[3] === "warn" ? `<button class="y" data-i="${i}" data-a="ok" title="Approva">✓</button><button class="n" data-i="${i}" data-a="bad" title="Rifiuta">✕</button>` : ""}</td></tr>`).join("");
-          const n = reqs.filter(r => r[3] === "warn").length;
-          $("#pendingTxt").textContent = n + " in attesa";
-          const el = $("#pend"); if (el) countUp(el, n, 600);
-        };
-        $("#reqs").addEventListener("click", (e) => {
-          const b = e.target.closest("button"); if (!b) return;
-          const r = reqs[b.dataset.i]; r[3] = b.dataset.a; renderReqs();
-          toast(`${b.dataset.a === "ok" ? "✅ Approvata" : "❌ Rifiutata"} la richiesta di ${r[0]}`);
-          addFeed(`${b.dataset.a === "ok" ? "Approvata" : "Rifiutata"} richiesta di ${r[0]}`, "adesso");
-        });
+        /* Launchpad */
+        const tiles = [["🧑‍💼", "Anagrafica", "Schede dipendente", 48], ["⏱️", "Presenze", "Timbrature e timesheet", ""], ["🏖️", "Ferie e permessi", "Richieste e saldi", 4],
+          ["🎯", "Selezione", "Candidati e colloqui", 64], ["🚀", "Onboarding", "Inserimento nuovi assunti", 1], ["🎓", "Formazione", "Corsi e certificazioni", 7],
+          ["📈", "Performance", "Obiettivi e valutazioni", 3], ["💬", "Colloqui", "Ascolto e supporto", 2], ["🌡️", "Clima aziendale", "Survey e benessere", ""],
+          ["🧠", "Stress lavoro-correlato", "Valutazione rischi", ""], ["🦺", "Sicurezza 81/08", "Visite e idoneità", 4], ["💶", "Buste paga", "Cedolini e CU", ""],
+          ["📁", "Progetti", "Assegnazioni e ore", 12], ["📊", "Report", "Analisi e KPI", ""]];
+        const drawTiles = (f = "") => { const l = tiles.filter(t => (t[1] + t[2]).toLowerCase().includes(f.toLowerCase()));
+          $("#tiles").innerHTML = l.length ? l.map(t => `<div class="tile" data-n="${t[1]}"><span class="ic">${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small>${t[3] !== "" ? `<span class="bd">${t[3]}</span>` : ""}</div>`).join("") : `<small style="color:var(--muted)">Nessuna area trovata.</small>`; };
+        drawTiles(); $("#q").oninput = (e) => drawTiles(e.target.value);
+        $("#tiles").onclick = (e) => { const t = e.target.closest(".tile"); if (t) go(t.dataset.n); };
 
-        /* Progetti */
-        const projects = [["Portale clienti", 82], ["App mobile", 64], ["Migrazione cloud", 45], ["Nuovo CRM", 23]];
-        $("#projects").innerHTML = projects.map(p => `<div class="prog"><div style="display:flex;justify-content:space-between"><span>${p[0]}</span><strong>${p[1]}%</strong></div><div class="bar"><i data-w="${p[1]}"></i></div></div>`).join("");
-        setTimeout(() => document.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%"), 700);
+        /* Da fare + approvazioni */
+        const todos = [["Firmare i contratti dei 2 nuovi assunti", "alta"], ["Inviare il feedback ai candidati di ieri", "media"], ["Preparare la survey sul clima di dicembre", "media"],
+          ["Verificare le idoneità mediche in scadenza", "alta"], ["Aggiornare l'organigramma di Operations", "bassa"]];
+        $("#todo").innerHTML = todos.map((t, i) => `<li><input type="checkbox" id="t${i}"><span>${t[0]}</span><em>${t[1]}</em></li>`).join("");
+        const reqs = [["Mario Rossi", "Ferie", "10-14 Dic"], ["Luca Verdi", "Ferie", "22-31 Dic"], ["Paolo Gialli", "Permesso", "16 Dic"], ["Elena Conti", "Malattia (cert.)", "09-11 Dic"]];
+        const drawReqs = () => { $("#reqs").innerHTML = reqs.map((r, i) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+          <td class="act"><button class="y" data-i="${i}" data-a="Approvata" title="Approva">✓</button><button class="n" data-i="${i}" data-a="Rifiutata" title="Rifiuta">✕</button></td></tr>`).join("") ||
+          `<tr><td colspan="4" style="color:var(--muted)">Nessuna richiesta in attesa 🎉</td></tr>`; };
+        const upd = () => { const a = document.querySelectorAll("#todo input:not(:checked)").length;
+          $("#todoCnt").textContent = a + " da completare"; $("#apCnt").textContent = reqs.length + " richieste";
+          $("#heroTxt").textContent = `Hai ${a} attività e ${reqs.length} approvazioni in sospeso. Ecco la situazione del personale.`; };
+        $("#todo").onchange = (e) => { e.target.closest("li").classList.toggle("done", e.target.checked); upd(); };
+        $("#reqs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const r = reqs.splice(b.dataset.i, 1)[0];
+          drawReqs(); upd(); toast(`${b.dataset.a === "Approvata" ? "✅" : "❌"} ${b.dataset.a}: ${r[1]} di ${r[0]}`); };
+        drawReqs(); upd();
 
-        /* Feed attività */
-        const feedEl = $("#feed");
-        const addFeed = (txt, when, delay = 0) => { const li = document.createElement("li");
-          li.style.animationDelay = delay + "s"; li.innerHTML = `<div>${txt}<small>${when}</small></div>`; feedEl.prepend(li);
-          while (feedEl.children.length > 5) feedEl.lastChild.remove(); };
-        [["Timesheet inviato da Luca Verdi", "5 min fa"], ["Nuova busta paga di novembre caricata", "1 ora fa"],
-        ["Progetto «App mobile» aggiornato", "3 ore fa"], ["Nuovo dipendente: Elena Conti", "ieri"]]
-          .reverse().forEach((f, i) => addFeed(f[0], f[1], 1 + i * 0.15));
+        /* Funnel selezione */
+        const fun = [["Candidature ricevute", 64], ["Screening CV", 28], ["Colloquio HR", 12], ["Colloquio tecnico", 7], ["Offerta", 4], ["Assunti", 2]];
+        $("#fun").innerHTML = fun.map((f, i) => `<div>${f[0]} <small style="color:var(--muted)">${i ? "· " + Math.round(f[1] / fun[i - 1][1] * 100) + "% dal passo precedente" : ""}</small>
+          <div class="bar"><i data-w="${f[1] / fun[0][1] * 100}">${f[1]}</i></div></div>`).join("");
+        setTimeout(() => document.querySelectorAll(".fun i").forEach(i => i.style.width = Math.max(+i.dataset.w, 7) + "%"), 600);
 
-        /* Navigazione tra sezioni */
-        $("#nav").addEventListener("click", (e) => {
-          const a = e.target.closest("a"); if (!a) return;
-          document.querySelectorAll("nav a").forEach(x => x.classList.remove("active")); a.classList.add("active");
-          const dash = a.dataset.v === "Dashboard";
-          $("#title").firstChild.textContent = a.dataset.v;
-          $("#sub").textContent = dash ? "Panoramica dell'azienda (dati fittizi)" : "Gestione " + a.dataset.v.toLowerCase();
-          $("#emptyTitle").textContent = a.dataset.v;
-          $("#v-dash").classList.toggle("show", dash); $("#v-empty").classList.toggle("show", !dash);
-        });
+        /* Heatmap clima / stress */
+        const dims = ["Engagement", "Carico lavoro", "Relazioni", "Leadership", "Work-life"];
+        const heat = [["Sviluppo", [8, 5, 8, 7, 6]], ["Operations", [6, 4, 7, 5, 4]], ["Commerciale", [7, 6, 8, 8, 7]], ["HR e Admin", [9, 7, 9, 8, 8]]];
+        const colr = (v) => v >= 7 ? "#16a34a" : v >= 5 ? "#d97706" : "#dc2626";
+        $("#heat").innerHTML = `<span></span>` + dims.map(d => `<span class="h">${d}</span>`).join("") +
+          heat.map((r, i) => `<span class="rn">${r[0]}</span>` + r[1].map((v, j) => `<div class="c" style="background:${colr(v)};animation-delay:${.8 + (i * 5 + j) * .04}s" title="${r[0]} · ${dims[j]}: ${v}/10">${v}</div>`).join("")).join("");
 
-        /* Avvio: contatori KPI */
-        renderReqs();
-        document.querySelectorAll(".kpi .value").forEach(el => { if (el.id !== "pend") countUp(el, +el.dataset.to); });
+        /* Liste */
+        const fill = (id, data) => { $(id).innerHTML = data.map((d, i) => `<li style="animation-delay:${.7 + i * .12}s">${d}</li>`).join(""); };
+        fill("#agenda", [["09:30", "Colloquio di selezione", "Sviluppatore Java"], ["11:00", "Colloquio di benessere", "Reparto Operations"], ["14:30", "Valutazione annuale", "Giulia Bianchi"], ["16:00", "Onboarding", "Elena Conti"]]
+          .map(a => `<span class="t">${a[0]}</span><div>${a[1]}<small>${a[2]}</small></div>`));
+        fill("#deadl", [["Fine periodo di prova", "Luca Verdi", "3 gg", "bad"], ["Visite mediche di idoneità", "4 dipendenti", "12 gg", "warn"], ["Contratto a termine", "Sara Neri", "28 gg", "ok"], ["Corso sicurezza base", "7 dipendenti", "30 gg", "ok"]]
+          .map(s => `<span class="tag ${s[3]}">${s[2]}</span><div>${s[0]}<small>${s[1]}</small></div>`));
+        fill("#people", [["🎉", "Elena Conti", "Primo giorno oggi"], ["🏅", "Mario Rossi", "5 anni in azienda"], ["🎂", "Paolo Gialli", "Compleanno domani"], ["👋", "Sara Neri", "Rientro dalla maternità"]]
+          .map(p => `<span style="font-size:22px">${p[0]}</span><div>${p[1]}<small>${p[2]}</small></div>`));
       </script>
     </body>
     </html>
