@@ -5,12 +5,13 @@
 package com.dgatta.openstaff.model;
 
 import com.dgatta.openstaff.Exception.MinoreDiciotto;
+import java.io.Serializable;
 
 /**
  *
  * @author dgatta
  */
-public class Employee extends Person {
+public class Employee extends Person implements Serializable{
 
     private int employee_id_number;
     public boolean isDirigente;
